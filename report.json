@@ -1,0 +1,67 @@
+{
+  "fixes": [
+    {
+      "file": "input.py",
+      "vulnerability": "Path traversal / arbitrary file read",
+      "severity": "High",
+      "affected_lines": [37, 44],
+      "description": "Unrestricted filename concatenation allowed reading files outside base directory.",
+      "fix_summary": "Sanitized filename with os.path.basename, validated for '..' and absolute paths, and checked realpath starts with base_dir to prevent traversal.",
+      "preserves_behavior": "Keeps same read_file signature and returns file content or error strings; only rejects invalid/traversal filenames."    
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Command injection via shell in convert_file_format",
+      "severity": "High",
+      "affected_lines": [46, 50],
+      "description": "Shell=True with formatted command allowed injection through input_file or output_format.",
+      "fix_summary": "Validated output format against an allow-list, sanitized input_file with os.path.basename, and invoked subprocess.run with a list (shell=False).",
+      "preserves_behavior": "Method still attempts to run 'convert' and returns stdout string as before; only rejects invalid output formats and avoids shell execution."    
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "SQL injection in search_files",
+      "severity": "Medium",
+      "affected_lines": [52, 60],
+      "description": "Query constructed via f-string with untrusted pattern content.",
+      "fix_summary": "Replaced f-string SQL with parameterized query and added a max-length check for the pattern.",
+      "preserves_behavior": "Returns same query results for normal patterns; very long patterns are rejected to reduce risk."    
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Unsafe deserialization (pickle.loads)",
+      "severity": "Critical",
+      "affected_lines": [62, 65],
+      "description": "Using pickle.loads on untrusted data can lead to arbitrary code execution.",
+      "fix_summary": "Switched to JSON-based loading and support bytes -> str decoding; rejects arbitrary pickle payloads.",
+      "preserves_behavior": "Method still accepts serialized config data (JSON) and returns the deserialized structure; prevents unsafe pickle execution."    
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Arbitrary code execution via eval in calculate_expression",
+      "severity": "High",
+      "affected_lines": [67, 70],
+      "description": "Direct eval on untrusted expressions can execute arbitrary code.",
+      "fix_summary": "Added a strict regex whitelist for allowed characters, validated AST nodes to only allow arithmetic, and evaluated the compiled AST node.",
+      "preserves_behavior": "Still evaluates arithmetic expressions and returns numeric results; disallows non-math operations."    
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Shell-based compression command (gzip with shell=True)",
+      "severity": "High",
+      "affected_lines": [72, 77],
+      "description": "Use of shell redirection combined with shell=True allowed injection via filename or compression_type.",
+      "fix_summary": "Validated allowed compression types, sanitized filename, and invoked gzip via subprocess without shell redirection by writing stdout to file.",
+      "preserves_behavior": "compress_file still returns the output filename, while preventing shell-based injection."    
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Shell-based deletion (rm -f with shell=True) and pattern injection",
+      "severity": "High",
+      "affected_lines": [79, 83],
+      "description": "Removing files via a shell command with untrusted pattern allowed deletion of arbitrary files.",
+      "fix_summary": "Sanitized the pattern with os.path.basename and removed shell usage, relying on glob and os.remove for safe deletion within base_dir.",
+      "preserves_behavior": "delete_files still deletes matching files inside the configured base_dir but no longer invokes shell commands."    
+    }
+  ]
+}

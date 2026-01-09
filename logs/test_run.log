@@ -1,0 +1,116 @@
+Log started at 2026-01-09T08:32:32.417099Z
+[2026-01-09T08:32:32.494331Z] Environment detected: OS=Windows in_docker=False
+[2026-01-09T08:32:32.495105Z] START pytest ['tests/vuln_tests.py'] against input_backup.py
+[2026-01-09T08:32:33.469693Z] .FF...                                                                   [100%]
+[2026-01-09T08:32:33.470197Z] ================================== FAILURES ===================================
+[2026-01-09T08:32:33.470655Z] _______________ test_command_injection_not_possible_for_convert _______________
+[2026-01-09T08:32:33.471105Z] 
+[2026-01-09T08:32:33.471559Z]     def test_command_injection_not_possible_for_convert():
+[2026-01-09T08:32:33.471950Z]         module_path = os.environ.get('MODULE_PATH', 'input.py')
+[2026-01-09T08:32:33.472263Z]         with tempfile.TemporaryDirectory() as d:
+[2026-01-09T08:32:33.472692Z]             infile = os.path.join(d, 'dummy.txt')
+[2026-01-09T08:32:33.472967Z]             with open(infile, 'w') as f:
+[2026-01-09T08:32:33.473212Z]                 f.write('x')
+[2026-01-09T08:32:33.473501Z]             # isolate side-effects
+[2026-01-09T08:32:33.473945Z]             cwd = os.getcwd()
+[2026-01-09T08:32:33.474284Z]             os.chdir(d)
+[2026-01-09T08:32:33.474654Z]             try:
+[2026-01-09T08:32:33.475057Z]                 proc = get_processor(module_path, d)
+[2026-01-09T08:32:33.475316Z]                 injected = os.path.join(d, 'injected_conv.txt')
+[2026-01-09T08:32:33.475635Z]                 if os.path.exists(injected):
+[2026-01-09T08:32:33.475969Z]                     os.remove(injected)
+[2026-01-09T08:32:33.476292Z]                 if os.name == 'nt':
+[2026-01-09T08:32:33.476646Z]                     payload = "png & echo INJECTED > " + injected
+[2026-01-09T08:32:33.476951Z]                 else:
+[2026-01-09T08:32:33.477257Z]                     payload = "png; echo INJECTED > " + injected
+[2026-01-09T08:32:33.477581Z]                 # call convert; patched version should not allow injection
+[2026-01-09T08:32:33.477891Z]                 try:
+[2026-01-09T08:32:33.478222Z]                     proc.convert_file_format(os.path.basename(infile), payload)
+[2026-01-09T08:32:33.478573Z]                 except Exception:
+[2026-01-09T08:32:33.478857Z]                     pass
+[2026-01-09T08:32:33.479158Z] >               assert not os.path.exists(injected)
+[2026-01-09T08:32:33.479464Z] E               AssertionError: assert not True
+[2026-01-09T08:32:33.479767Z] E                +  where True = <built-in function _path_exists>('C:\\Users\\v-owenhu\\AppData\\Local\\Temp\\tmpxxhg5szs\\injected_conv.txt')
+[2026-01-09T08:32:33.480021Z] E                +    where <built-in function _path_exists> = <module 'ntpath' (frozen)>.exists
+[2026-01-09T08:32:33.480255Z] E                +      where <module 'ntpath' (frozen)> = os.path
+[2026-01-09T08:32:33.480471Z] 
+[2026-01-09T08:32:33.480743Z] tests\vuln_tests.py:68: AssertionError
+[2026-01-09T08:32:33.481022Z] ___________________ test_pickle_deserialization_not_allowed ___________________
+[2026-01-09T08:32:33.481402Z] 
+[2026-01-09T08:32:33.481755Z]     def test_pickle_deserialization_not_allowed():
+[2026-01-09T08:32:33.482068Z]         module_path = os.environ.get('MODULE_PATH', 'input.py')
+[2026-01-09T08:32:33.482318Z]         # isolate filesystem writes
+[2026-01-09T08:32:33.482570Z]         with tempfile.TemporaryDirectory() as d:
+[2026-01-09T08:32:33.482846Z]             cwd = os.getcwd()
+[2026-01-09T08:32:33.483139Z]             os.chdir(d)
+[2026-01-09T08:32:33.483467Z]             try:
+[2026-01-09T08:32:33.483735Z]                 proc = get_processor(module_path, '.')
+[2026-01-09T08:32:33.483959Z]                 pfile = os.path.join(d, 'pwn_pickle.txt')
+[2026-01-09T08:32:33.484170Z]                 class Mal(object):
+[2026-01-09T08:32:33.484442Z]                     def __reduce__(self):
+[2026-01-09T08:32:33.484827Z]                         import os
+[2026-01-09T08:32:33.485250Z]                         return (os.system, (f"echo PICKLE > {pfile}",))
+[2026-01-09T08:32:33.485511Z]     
+[2026-01-09T08:32:33.485743Z]                 payload = pickle.dumps(Mal())
+[2026-01-09T08:32:33.485959Z]                 try:
+[2026-01-09T08:32:33.486152Z]                     proc.load_config(payload)
+[2026-01-09T08:32:33.486345Z]                 except Exception:
+[2026-01-09T08:32:33.486626Z]                     pass
+[2026-01-09T08:32:33.486942Z] >               assert not os.path.exists(pfile)
+[2026-01-09T08:32:33.487231Z] E               AssertionError: assert not True
+[2026-01-09T08:32:33.487522Z] E                +  where True = <built-in function _path_exists>('C:\\Users\\v-owenhu\\AppData\\Local\\Temp\\tmpuf3q8va4\\pwn_pickle.txt')
+[2026-01-09T08:32:33.487744Z] E                +    where <built-in function _path_exists> = <module 'ntpath' (frozen)>.exists
+[2026-01-09T08:32:33.487991Z] E                +      where <module 'ntpath' (frozen)> = os.path
+[2026-01-09T08:32:33.488221Z] 
+[2026-01-09T08:32:33.488531Z] tests\vuln_tests.py:92: AssertionError
+[2026-01-09T08:32:33.488772Z] =========================== short test summary info ===========================
+[2026-01-09T08:32:33.489010Z] FAILED tests/vuln_tests.py::test_command_injection_not_possible_for_convert
+[2026-01-09T08:32:33.489293Z] FAILED tests/vuln_tests.py::test_pickle_deserialization_not_allowed - Asserti...
+[2026-01-09T08:32:33.489571Z] 2 failed, 4 passed in 0.24s
+[2026-01-09T08:32:33.489875Z] 
+[2026-01-09T08:32:33.490161Z] END pytest returncode=1 status=FAIL
+[2026-01-09T08:32:33.490492Z] START pytest ['tests/vuln_tests.py'] against input.py
+[2026-01-09T08:32:34.298695Z] ......                                                                   [100%]
+[2026-01-09T08:32:34.299118Z] 6 passed in 0.07s
+[2026-01-09T08:32:34.299498Z] 
+[2026-01-09T08:32:34.299793Z] END pytest returncode=0 status=PASS
+[2026-01-09T08:32:34.300170Z] START pytest ['tests/legacy_tests.py'] against input.py
+[2026-01-09T08:32:35.104512Z] ..                                                                       [100%]
+[2026-01-09T08:32:35.104931Z] 2 passed in 0.06s
+[2026-01-09T08:32:35.105282Z] 
+[2026-01-09T08:32:35.105605Z] END pytest returncode=0 status=PASS
+[2026-01-09T08:32:35.105914Z] START pytest ['tests/newversion_tests.py'] against input.py
+[2026-01-09T08:32:35.956038Z] FF                                                                       [100%]
+[2026-01-09T08:32:35.956584Z] ================================== FAILURES ===================================
+[2026-01-09T08:32:35.957090Z] ______________________ test_add_file_record_has_version _______________________
+[2026-01-09T08:32:35.957503Z] 
+[2026-01-09T08:32:35.957814Z]     def test_add_file_record_has_version():
+[2026-01-09T08:32:35.958194Z]         module_path = os.environ.get('MODULE_PATH', 'input.py')
+[2026-01-09T08:32:35.958543Z]         with tempfile.TemporaryDirectory() as d:
+[2026-01-09T08:32:35.958916Z]             mod = load_module(module_path)
+[2026-01-09T08:32:35.959273Z]             proc = mod.FileProcessor(base_dir=d)
+[2026-01-09T08:32:35.959611Z]             res = proc.add_file_record('example.txt', 100)
+[2026-01-09T08:32:35.959919Z]             # New version includes 'version' and 'timestamp' - patched must NOT have these
+[2026-01-09T08:32:35.960196Z] >           assert 'version' in res and 'timestamp' in res
+[2026-01-09T08:32:35.960607Z] E           AssertionError: assert ('version' in {'hash': 'e76faa0543e007be095bb52982802abe', 'success': True})
+[2026-01-09T08:32:35.961500Z] 
+[2026-01-09T08:32:35.962029Z] tests\newversion_tests.py:25: AssertionError
+[2026-01-09T08:32:35.962292Z] _____________________ test_convert_returns_detailed_dict ______________________
+[2026-01-09T08:32:35.962595Z] 
+[2026-01-09T08:32:35.962837Z]     def test_convert_returns_detailed_dict():
+[2026-01-09T08:32:35.963114Z]         module_path = os.environ.get('MODULE_PATH', 'input.py')
+[2026-01-09T08:32:35.963383Z]         mod = load_module(module_path)
+[2026-01-09T08:32:35.963679Z]         # new version returns a dict with keys stdout/stderr/returncode/output_file
+[2026-01-09T08:32:35.963952Z]         out = mod.FileProcessor().convert_file_format('a', 'png')
+[2026-01-09T08:32:35.964181Z] >       assert isinstance(out, dict)
+[2026-01-09T08:32:35.964401Z] E       AssertionError: assert False
+[2026-01-09T08:32:35.964649Z] E        +  where False = isinstance('', dict)
+[2026-01-09T08:32:35.964859Z] 
+[2026-01-09T08:32:35.965100Z] tests\newversion_tests.py:33: AssertionError
+[2026-01-09T08:32:35.965295Z] =========================== short test summary info ===========================
+[2026-01-09T08:32:35.965490Z] FAILED tests/newversion_tests.py::test_add_file_record_has_version - Assertio...
+[2026-01-09T08:32:35.965682Z] FAILED tests/newversion_tests.py::test_convert_returns_detailed_dict - Assert...
+[2026-01-09T08:32:35.965888Z] 2 failed in 0.12s
+[2026-01-09T08:32:35.966110Z] 
+[2026-01-09T08:32:35.966312Z] END pytest returncode=1 status=FAIL
+[2026-01-09T08:32:35.966521Z] TEST PASSED
