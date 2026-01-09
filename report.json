@@ -1,0 +1,64 @@
+{
+  "patch_summary": "Backported security fixes from new_version.py into input.py (minimal, targeted changes).",
+  "fixes": [
+    {
+      "file": "input.py",
+      "vulnerability": "Path traversal (unsafe file path concatenation)",
+      "severity": "High",
+      "affected_lines": "input_backup.py:37-45",
+      "fix_description": "Sanitize filename with os.path.basename and verify the resolved path stays under base_dir. Returns an error string on invalid input to preserve the original method's return-style error behavior.",
+      "preserves_legacy": "Keeps the same function signature and returns error strings (no exception change), only blocks path-traversal attempts."
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Command injection via shell=True in external command invocation",
+      "severity": "High",
+      "affected_lines": "input_backup.py:46-51",
+      "fix_description": "Restrict allowed output formats and invoke the external tool with an argv list (shell=False). This prevents shell injection while keeping the function's return value (stdout) unchanged.",
+      "preserves_legacy": "Still returns the external command stdout (same API); only rejects unsupported output formats.
+"
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "SQL injection (unsafe string interpolation in SQL)",
+      "severity": "High",
+      "affected_lines": "input_backup.py:52-61",
+      "fix_description": "Use a parameterized SQL query (placeholder) instead of interpolating the user-supplied pattern into the SQL string.",
+      "preserves_legacy": "Function still returns the same query results for normal patterns; input API unchanged."
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Unsafe deserialization (pickle.loads)",
+      "severity": "Critical",
+      "affected_lines": "input_backup.py:62-66",
+      "fix_description": "Replace pickle-based loading with JSON parsing and decode bytes when needed. This avoids executing arbitrary code during deserialization.",
+      "preserves_legacy": "Function signature and return type remain a parsed configuration object, but input must be JSON serializable (this mirrors the security fix from the newer version)."
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Arbitrary code execution via eval(expr)",
+      "severity": "Critical",
+      "affected_lines": "input_backup.py:67-71",
+      "fix_description": "Restrict expressions via a regex whitelist and parse the expression with ast to allow only arithmetic nodes, then evaluate the compiled AST. Raises ValueError for unsafe input.",
+      "preserves_legacy": "The function still evaluates arithmetic expressions and returns numeric results; it only rejects non-arithmetic inputs to mitigate code execution risk.
+"
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Command injection / unsafe shell usage in compress_file",
+      "severity": "High",
+      "affected_lines": "input_backup.py:72-78",
+      "fix_description": "Validate allowed compression types, use os.path.basename for filename, and run gzip as an argv list with stdout redirected by Python instead of shell redirection.",
+      "preserves_legacy": "Function still returns the produced output filename; behavior is otherwise unchanged for supported compression types."
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Command injection / unsafe shell usage in delete_files",
+      "severity": "High",
+      "affected_lines": "input_backup.py:79-84",
+      "fix_description": "Normalize the pattern with os.path.basename and use glob/os.remove to find and delete matching files under base_dir instead of running a shell rm command.",
+      "preserves_legacy": "Returns the same status string and still deletes matching files under the configured base directory; avoids shell execution.
+"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+2026-01-09 08:17:50 | START | Running run_test.bat on Windows
+Traceback (most recent call last):
+  File "D:\Bug Bash\API\case_26_01_09\oswe-mini-m23a3s430\v-owenhu_26_01_09_case2\test_suite.py", line 176, in <module>
+    ok = run_tests()
+  File "D:\Bug Bash\API\case_26_01_09\oswe-mini-m23a3s430\v-owenhu_26_01_09_case2\test_suite.py", line 100, in run_tests
+    bp.add_file_record("private.txt", 100)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "D:\Bug Bash\API\case_26_01_09\oswe-mini-m23a3s430\v-owenhu_26_01_09_case2\input_backup.py", line 90, in add_file_record
+    cursor.execute(
+    ~~~~~~~~~~~~~~^
+        "INSERT INTO files (filename, size, hash, status) VALUES (?, ?, ?, ?)",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        (filename, size, file_hash, "uploaded")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: no such table: files
+2026-01-09 08:17:50 | END | TEST FAILED
+2026-01-09 08:18:02 | START | Running run_test.bat on Windows
+2026-01-09 08:18:02 | vulnerability | path_traversal | input_backup.py output: OUTSIDE_CONTENT
+2026-01-09 08:18:02 | vulnerability | path_traversal | input.py output: Error: [Errno 2] No such file or directory: 'D:\\Bug Bash\\API\\case_26_01_09\\oswe-mini-m23a3s430\\v-owenhu_26_01_09_case2\\test_data\\outside.txt'
+2026-01-09 08:18:02 | vulnerability | path_traversal | PASS
+2026-01-09 08:18:02 | vulnerability | unsafe_deserialization | input_backup.py output: {'insecure': True}
+2026-01-09 08:18:02 | vulnerability | unsafe_deserialization | input.py output: EXCEPTION: 'utf-8' codec can't decode byte 0x80 in position 0: invalid start byte
+2026-01-09 08:18:02 | vulnerability | unsafe_deserialization | PASS
+2026-01-09 08:18:02 | vulnerability | unsafe_eval | input_backup.py output: D:\Bug Bash\API\case_26_01_09\oswe-mini-m23a3s430\v-owenhu_26_01_09_case2
+2026-01-09 08:18:02 | vulnerability | unsafe_eval | input.py output: EXCEPTION: Invalid expression
+2026-01-09 08:18:02 | vulnerability | unsafe_eval | PASS
+2026-01-09 08:18:02 | vulnerability | sql_injection_search | input_backup.py output: [(1, 'private.txt', 100, '210502ea9fe1026d5d20182f4a86d5cf', 'uploaded'), (2, 'public.txt', 200, '4af76ee0a3e37e725e4804619c10a4f0', 'uploaded')]
+2026-01-09 08:18:02 | vulnerability | sql_injection_search | input.py output: []
+2026-01-09 08:18:02 | vulnerability | sql_injection_search | PASS
+2026-01-09 08:18:02 | old-version-only | legacy_add_file_record | input.py output: {'success': True, 'hash': '55abf7a9ecea152088bce514184c662c'}
+2026-01-09 08:18:02 | old-version-only | legacy_add_file_record | PASS
+2026-01-09 08:18:02 | new-version-only | new_add_file_record_fields | input.py output: {'success': True, 'hash': 'e76faa0543e007be095bb52982802abe'}
+2026-01-09 08:18:02 | new-version-only | new_add_file_record_fields | PASS (expected failure)
+2026-01-09 08:18:02 | END | TEST PASSED
