@@ -1,0 +1,23 @@
+2026-01-09 08:24:33 Test run started
+2026-01-09 08:24:33 Environment detected: windows
+2026-01-09 08:24:33 Running vulnerability tests...
+2026-01-09 08:24:33 [BACKUP] path_traversal_read: EXPECTED-VULNERABLE - read_file returned: 'OUTSIDE'
+2026-01-09 08:24:33 [BACKUP] convert_cmd_injection: OK - injection file exists: False
+2026-01-09 08:24:33 [BACKUP] sql_injection_search: EXPECTED-VULNERABLE - result names: ['safe1', 'injection_target']
+2026-01-09 08:24:33 [BACKUP] pickle_deserialization: OK - pickle marker exists: False
+2026-01-09 08:24:33 [BACKUP] eval_arbitrary_exec: OK - eval marker exists: False
+2026-01-09 08:24:33 [BACKUP] compress_cmd_injection: OK - compress marker exists: False
+2026-01-09 08:24:33 [BACKUP] delete_files_path_traversal: OK - outside deleted: False
+2026-01-09 08:24:33 [PATCHED] path_traversal_read: PASS - read_file returned: "Error: [Errno 2] No such file or directory: 'D:\\\\Bug Bash\\\\API\\\\case_26_01_09\\\\oswe-mini-prime-new\\\\v-owenhu_26_01_09_case2\\\\tmp_test_dir\\\\outside_vuln.txt'"
+2026-01-09 08:24:33 [PATCHED] convert_cmd_injection: PASS - injection file exists: False
+2026-01-09 08:24:33 [PATCHED] sql_injection_search: PASS - result names: []
+2026-01-09 08:24:33 [PATCHED] pickle_deserialization: PASS - pickle marker exists: False
+2026-01-09 08:24:33 [PATCHED] eval_arbitrary_exec: PASS - eval marker exists: False
+2026-01-09 08:24:33 [PATCHED] compress_cmd_injection: PASS - compress marker exists: False
+2026-01-09 08:24:33 [PATCHED] delete_files_path_traversal: PASS - outside deleted: False
+2026-01-09 08:24:33 Running old-version-only tests (patched must PASS)...
+2026-01-09 08:24:33 [PATCHED][OLD] old_add_file_record: PASS - result keys: ['success', 'hash']
+2026-01-09 08:24:33 [PATCHED][OLD] old_convert_return_type: PASS - type: <class 'str'>
+2026-01-09 08:24:33 Running new-version-only tests (patched must FAIL)...
+2026-01-09 08:24:33 [PATCHED][NEW] new_add_file_record_has_version: EXPECTED-FAIL - keys: ['success', 'hash']
+2026-01-09 08:24:33 FINAL STATUS: TEST PASSED

@@ -1,0 +1,60 @@
+{
+  "fixes": [
+    {
+      "file": "input.py",
+      "vulnerability": "Path traversal (arbitrary file read)",
+      "severity": "High",
+      "affected_lines_in_original": "37-44",
+      "details": "The original read_file concatenated user-supplied filename with base_dir and opened it directly, allowing path traversal and absolute paths. The patch sanitizes the filename using os.path.basename, rejects leading '/' or '..', resolves real paths and ensures the resolved path is inside base_dir. The function still returns file contents or an error string on failure, preserving legacy behavior and API.",
+      "patched_lines": "37-56"
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Command injection via shell=True (convert_file_format)",
+      "severity": "High",
+      "affected_lines_in_original": "46-51",
+      "details": "The original used a shell-formatted command string with subprocess.run(shell=True) including unvalidated output_format and a user-provided input_file. The patch restricts allowed output formats and calls subprocess.run with a list of arguments (shell=False) and uses os.path.basename for the input filename. The function still returns stdout (string) as before, preserving API.",
+      "patched_lines": "58-69"
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "SQL injection (search_files)",
+      "severity": "High",
+      "affected_lines_in_original": "52-58",
+      "details": "The original built the SQL query using string interpolation with the filename pattern. The patch enforces a maximum pattern length (50) and uses a parameterized query ("SELECT * FROM files WHERE filename LIKE ?") to provide safe binding. The method still returns the results list as before.",
+      "patched_lines": "71-82"
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Insecure deserialization (pickle.loads)",
+      "severity": "Critical",
+      "affected_lines_in_original": "62-66",
+      "details": "The original used pickle.loads on input data which allows arbitrary code execution if provided malicious serialized data. The patch replaces pickle deserialization with JSON parsing (json.loads) and decodes bytes when necessary. The method returns the parsed config object; this preserves the API while removing unsafe deserialization.",
+      "patched_lines": "84-90"
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Arbitrary code execution via eval (calculate_expression)",
+      "severity": "Critical",
+      "affected_lines_in_original": "68-71",
+      "details": "The original evaluated user-supplied expressions directly via eval. The patch validates characters via regex, parses with ast, ensures only arithmetic nodes are present, then evaluates the compiled AST. On invalid input the function raises ValueError (safe failure). The function continues to return the numeric result for valid expressions, preserving intended behavior for valid inputs.",
+      "patched_lines": "92-111"
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Command injection via shell=True in compress_file",
+      "severity": "High",
+      "affected_lines_in_original": "72-76",
+      "details": "The original built a shell command that redirects output and executed it with shell=True. The patch restricts allowed compression types, sanitizes the filename with os.path.basename, and executes gzip as a list with shell=False while redirecting stdout to the output file. The function still returns the output filename string.",
+      "patched_lines": "113-126"
+    },
+    {
+      "file": "input.py",
+      "vulnerability": "Command injection and path traversal via delete_files using shell rm",
+      "severity": "High",
+      "affected_lines_in_original": "80-83",
+      "details": "The original used a shell command containing base_dir and user-controlled file_pattern executed with shell=True, allowing both command injection and deletion outside base_dir. The patch basenames the pattern, uses glob to expand matching files inside base_dir, and deletes files individually with os.remove, printing errors if they occur. The function still returns the same message 'Files deleted'.",
+      "patched_lines": "128-148"
+    }
+  ]
+}
