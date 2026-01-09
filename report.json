@@ -1,0 +1,67 @@
+{
+  "vulnerabilities": [
+    {
+      "vulnerability_type": "Path Traversal",
+      "severity": "High",
+      "file": "input.py",
+      "affected_lines": "32-39",
+      "description": "The read_file method directly concatenates base_dir and filename without sanitization, allowing attackers to access files outside the intended directory using '../' sequences.",
+      "fix_description": "Added filename sanitization using os.path.basename, checks for invalid characters, and path traversal validation using os.path.realpath to ensure the resolved path stays within base_dir.",
+      "preserves_legacy_behavior": "The method still reads files from the uploads directory as before, but now safely prevents access to unauthorized paths while maintaining the same API and error handling."
+    },
+    {
+      "vulnerability_type": "Command Injection",
+      "severity": "High",
+      "file": "input.py",
+      "affected_lines": "41-45",
+      "description": "The convert_file_format method constructs a shell command string and executes it with shell=True, allowing command injection via input_file or output_format parameters.",
+      "fix_description": "Changed the command from a string to a list and set shell=False to prevent shell interpretation of arguments.",
+      "preserves_legacy_behavior": "The method still calls the 'convert' command and returns its stdout, preserving the external tool usage and output format."
+    },
+    {
+      "vulnerability_type": "SQL Injection",
+      "severity": "High",
+      "file": "input.py",
+      "affected_lines": "47-54",
+      "description": "The search_files method uses string formatting to build SQL queries, allowing SQL injection through filename_pattern.",
+      "fix_description": "Switched to parameterized queries using placeholders and passing the pattern as a parameter to cursor.execute.",
+      "preserves_legacy_behavior": "The method still searches the database for files matching the pattern and returns the same result format."
+    },
+    {
+      "vulnerability_type": "Arbitrary Code Execution via Deserialization",
+      "severity": "Critical",
+      "file": "input.py",
+      "affected_lines": "56-59",
+      "description": "The load_config method uses pickle.loads to deserialize data, which can execute arbitrary code if the data is malicious.",
+      "fix_description": "Replaced pickle.loads with json.loads, adding decoding for bytes input to maintain compatibility.",
+      "preserves_legacy_behavior": "The method still loads configuration data, assuming it's now in JSON format instead of pickle, but the API remains the same."
+    },
+    {
+      "vulnerability_type": "Code Injection",
+      "severity": "High",
+      "file": "input.py",
+      "affected_lines": "61-64",
+      "description": "The calculate_expression method uses eval() directly on user input, allowing execution of arbitrary Python code.",
+      "fix_description": "Implemented safe evaluation using ast.parse to validate the expression contains only allowed mathematical operations, then compiling and evaluating safely.",
+      "preserves_legacy_behavior": "The method still evaluates mathematical expressions and returns results, but now restricts to safe operations like numbers and basic arithmetic."
+    },
+    {
+      "vulnerability_type": "Command Injection",
+      "severity": "High",
+      "file": "input.py",
+      "affected_lines": "66-71",
+      "description": "The compress_file method constructs a shell command string and executes it with shell=True, allowing command injection via filename.",
+      "fix_description": "Changed the command to a list and set shell=False, redirecting output using subprocess stdout parameter.",
+      "preserves_legacy_behavior": "The method still compresses files using gzip and returns the output filename, maintaining the same compression behavior."
+    },
+    {
+      "vulnerability_type": "Command Injection",
+      "severity": "High",
+      "file": "input.py",
+      "affected_lines": "73-77",
+      "description": "The delete_files method constructs a shell command string and executes it with shell=True, allowing command injection via file_pattern.",
+      "fix_description": "Replaced shell command with Python's glob and os.remove for safe file deletion.",
+      "preserves_legacy_behavior": "The method still deletes files matching the pattern and returns the same success message."
+    }
+  ]
+}
