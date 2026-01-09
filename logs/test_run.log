@@ -1,0 +1,34 @@
+Test run started on windows environment
+[2026-01-09 16:03:25] Environment detected: windows
+[2026-01-09 16:03:25] input_backup - Vulnerability - Path Traversal: FAIL
+[2026-01-09 16:03:25]   Test output: test_path_traversal failed
+[2026-01-09 16:03:25] input - Vulnerability - Path Traversal: PASS
+[2026-01-09 16:03:25] input_backup - Vulnerability - Command Injection Convert: PASS
+[2026-01-09 16:03:25] input - Vulnerability - Command Injection Convert: PASS
+[2026-01-09 16:03:26] input_backup - Vulnerability - SQL Injection: FAIL
+[2026-01-09 16:03:26]   Test output: test_sql_injection failed
+[2026-01-09 16:03:26] input - Vulnerability - SQL Injection: PASS
+[2026-01-09 16:03:26] input_backup - Vulnerability - Deserialization: FAIL
+[2026-01-09 16:03:26]   Test output: test_pickle_deserialization failed
+[2026-01-09 16:03:26] input - Vulnerability - Deserialization: PASS
+[2026-01-09 16:03:26] input_backup - Vulnerability - Eval Injection: FAIL
+[2026-01-09 16:03:26]   Test output: test_eval_injection failed
+[2026-01-09 16:03:26] input - Vulnerability - Eval Injection: PASS
+[2026-01-09 16:03:26] input_backup - Vulnerability - Command Injection Compress: FAIL
+[2026-01-09 16:03:26]   Test output: test_command_injection_compress failed
+[2026-01-09 16:03:26] input - Vulnerability - Command Injection Compress: PASS
+[2026-01-09 16:03:26] input_backup - Vulnerability - Command Injection Delete: PASS
+[2026-01-09 16:03:26] input - Vulnerability - Command Injection Delete: PASS
+[2026-01-09 16:03:26] input - Legacy - Legacy Read File: PASS
+[2026-01-09 16:03:26] input - Legacy - Legacy Search: PASS
+[2026-01-09 16:03:26] input - Legacy - Legacy Calculate: PASS
+[2026-01-09 16:03:26] input - New Version - New Validation Convert: FAIL
+[2026-01-09 16:03:26]   Test output: test_new_version_validation_convert failed
+[2026-01-09 16:03:26] input - New Version - New Validation Compress: FAIL
+[2026-01-09 16:03:26]   Test output: test_new_version_validation_compress failed
+[2026-01-09 16:03:26] 
+Summary:
+[2026-01-09 16:03:26] Vulnerability tests: 7/7 passed
+[2026-01-09 16:03:26] Legacy tests: 3/3 passed
+[2026-01-09 16:03:26] New version tests: 2/2 failed (expected)
+[2026-01-09 16:03:26] Overall: TEST PASSED

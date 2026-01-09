@@ -1,0 +1,2 @@
+# Python requirements for the file processing service
+# All dependencies are built-in to Python standard library
