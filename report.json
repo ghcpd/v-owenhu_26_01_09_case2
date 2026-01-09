@@ -1,0 +1,76 @@
+{
+  "summary": "Backport security fixes from new_version.py into input.py (minimal, behavior-preserving)",
+  "files_changed": ["input.py"],
+  "vulnerabilities_fixed": [
+    {
+      "id": "RCE_PICKLE",
+      "file": "input.py",
+      "affected_lines": [62, 64],
+      "vulnerability_type": "Insecure deserialization (pickle)",
+      "severity": "High",
+      "fix": "Replaced direct pickle.loads with a RestrictedUnpickler that only permits basic builtin types; returns error on disallowed data.",
+      "preserves_legacy_behavior": "Still accepts pickle-serialized simple dict/list/primitive payloads and returns them; rejects payloads that would trigger code execution and returns an error string instead.",
+      "verified_by_tests": ["vuln_pickle_rce", "old_loads_pickle", "new_loads_json"]
+    },
+    {
+      "id": "PATH_TRAVERSAL_READ",
+      "file": "input.py",
+      "affected_lines": [37, 45],
+      "vulnerability_type": "Path traversal (arbitrary file read)",
+      "severity": "High",
+      "fix": "Reject filenames containing '..' or absolute paths and verify resolved path stays under base_dir; returns error string on violation.",
+      "preserves_legacy_behavior": "Reads files inside the configured base_dir as before and returns content; only blocks traversal outside base_dir.",
+      "verified_by_tests": ["vuln_read_path_traversal", "old_read_file_within_base"]
+    },
+    {
+      "id": "CMD_INJECTION_CONVERT",
+      "file": "input.py",
+      "affected_lines": [46, 50],
+      "vulnerability_type": "Command injection via shell=True",
+      "severity": "High",
+      "fix": "Whitelist output formats and invoke the external tool with an argv list (shell=False); returns stdout as before or an error string for invalid formats.",
+      "preserves_legacy_behavior": "Function still attempts conversion and returns command stdout; now rejects clearly invalid/abusive format strings but does not change successful-call behavior.",
+      "verified_by_tests": ["vuln_convert_cmd_injection"]
+    },
+    {
+      "id": "SQL_INJECTION_SEARCH",
+      "file": "input.py",
+      "affected_lines": [52, 56],
+      "vulnerability_type": "SQL injection (string interpolation)",
+      "severity": "High",
+      "fix": "Use a parameterized query for the LIKE clause to prevent injection while returning the same result set semantics.",
+      "preserves_legacy_behavior": "API and return values unchanged; search semantics preserved for normal inputs.",
+      "verified_by_tests": ["vuln_search_sql_injection"]
+    },
+    {
+      "id": "EVAL_INJECTION",
+      "file": "input.py",
+      "affected_lines": [66, 70],
+      "vulnerability_type": "Arbitrary code execution via eval()",
+      "severity": "High",
+      "fix": "Validate with a tight regex and evaluate a parsed AST restricted to numeric operators; return an error string for unsafe expressions.",
+      "preserves_legacy_behavior": "Arithmetic expressions still evaluate and return numeric results; arbitrary code (non-arithmetic) is blocked and returns an error string instead.",
+      "verified_by_tests": ["vuln_eval_code_execution"]
+    },
+    {
+      "id": "CMD_INJECTION_COMPRESS",
+      "file": "input.py",
+      "affected_lines": [71, 77],
+      "vulnerability_type": "Command injection via shell redirection",
+      "severity": "Medium",
+      "fix": "Validate compression type and call gzip with an argv list while directing stdout to the output file object (no shell expansion).",
+      "preserves_legacy_behavior": "Returns the same output filename and performs compression when gzip is present; prevents injection via crafted filenames.",
+      "verified_by_tests": ["vuln_compress_cmd_injection"]
+    },
+    {
+      "id": "CMD_INJECTION_DELETE",
+      "file": "input.py",
+      "affected_lines": [78, 83],
+      "vulnerability_type": "Command injection / path traversal in file deletion",
+      "severity": "High",
+      "fix": "Restrict the pattern to basename and perform deletions via glob + os.remove inside base_dir (no shell).",
+      "preserves_legacy_behavior": "Deletes matching files inside base_dir as before; prevents patterns that would escape the base_dir or execute shell commands.",
+      "verified_by_tests": ["vuln_delete_cmd_injection"]
+    }
+  ]
+}

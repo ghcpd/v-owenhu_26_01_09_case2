@@ -1,0 +1,2 @@
+# No external runtime dependencies required for the tests
+# Add pinned dependencies here if you need extra tools (e.g. pytest)
