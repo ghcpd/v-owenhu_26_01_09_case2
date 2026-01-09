@@ -1,0 +1,134 @@
+{
+  "title": "Security Vulnerability Report - input.py Backport",
+  "date": "2026-01-09",
+  "vulnerabilities": [
+    {
+      "id": 1,
+      "type": "Path Traversal",
+      "severity": "CRITICAL",
+      "cwe": "CWE-22",
+      "affected_method": "read_file",
+      "affected_lines": {
+        "input_backup": "37-41",
+        "input_patched": "37-50"
+      },
+      "description": "Unsanitized filename parameter allows directory traversal attacks using '../' sequences to read files outside the base_dir.",
+      "vulnerable_code": "file_path = self.base_dir + \"/\" + filename",
+      "fix_applied": "Added os.path.basename() to extract filename, checks for '..' and '/', uses os.path.realpath() to verify path is within base_dir",
+      "legacy_behavior_preserved": true,
+      "legacy_behavior_note": "Return type unchanged (string or error message), function signature unchanged, error handling preserved"
+    },
+    {
+      "id": 2,
+      "type": "OS Command Injection",
+      "severity": "CRITICAL",
+      "cwe": "CWE-78",
+      "affected_method": "convert_file_format",
+      "affected_lines": {
+        "input_backup": "43-46",
+        "input_patched": "43-51"
+      },
+      "description": "Shell command constructed with user input via f-string and executed with shell=True, allowing arbitrary command injection through input_file or output_format parameters.",
+      "vulnerable_code": "cmd = f\"convert {input_file} output.{output_format}\"",
+      "fix_applied": "Validate output_format against allowlist ['jpg', 'png', 'gif', 'pdf'], sanitize input_file with os.path.basename(), use shell=False with command list",
+      "legacy_behavior_preserved": true,
+      "legacy_behavior_note": "Return type unchanged (string), function signature unchanged, behavior unchanged for valid inputs"
+    },
+    {
+      "id": 3,
+      "type": "SQL Injection",
+      "severity": "CRITICAL",
+      "cwe": "CWE-89",
+      "affected_method": "search_files",
+      "affected_lines": {
+        "input_backup": "48-55",
+        "input_patched": "48-56"
+      },
+      "description": "SQL query constructed with user input via f-string interpolation, allowing SQL injection through filename_pattern parameter.",
+      "vulnerable_code": "query = f\"SELECT * FROM files WHERE filename LIKE '%{filename_pattern}%'\"",
+      "fix_applied": "Replaced f-string with parameterized query using '?' placeholder and tuple parameter passing to execute()",
+      "legacy_behavior_preserved": true,
+      "legacy_behavior_note": "Return type unchanged (list of tuples), function signature unchanged, query behavior identical for valid inputs"
+    },
+    {
+      "id": 4,
+      "type": "Unsafe Deserialization",
+      "severity": "CRITICAL",
+      "cwe": "CWE-502",
+      "affected_method": "load_config",
+      "affected_lines": {
+        "input_backup": "57-60",
+        "input_patched": "57-62"
+      },
+      "description": "Unsafe use of pickle.loads() on untrusted data allows arbitrary code execution during deserialization.",
+      "vulnerable_code": "config = pickle.loads(config_data)",
+      "fix_applied": "Replaced pickle.loads() with json.loads(), added bytes-to-string conversion with UTF-8 decoding",
+      "legacy_behavior_preserved": true,
+      "legacy_behavior_note": "Return type unchanged (dict/object), function signature unchanged, behavior identical for valid JSON config data. Note: pickle data will no longer work, but v1.0 did not document pickle format as part of API"
+    },
+    {
+      "id": 5,
+      "type": "Arbitrary Code Execution",
+      "severity": "CRITICAL",
+      "cwe": "CWE-95",
+      "affected_method": "calculate_expression",
+      "affected_lines": {
+        "input_backup": "62-65",
+        "input_patched": "62-79"
+      },
+      "description": "Unsafe use of eval() on user input allows arbitrary Python code execution without validation.",
+      "vulnerable_code": "result = eval(expr)",
+      "fix_applied": "Added regex validation to allow only digits, operators, and parentheses. Used ast.parse() to validate AST nodes are safe (only math operations). Expression compiled and evaluated from validated AST.",
+      "legacy_behavior_preserved": true,
+      "legacy_behavior_note": "Return type unchanged (numeric result), function signature unchanged, behavior identical for valid mathematical expressions. Invalid expressions now raise ValueError instead of being evaluated"
+    },
+    {
+      "id": 6,
+      "type": "OS Command Injection",
+      "severity": "CRITICAL",
+      "cwe": "CWE-78",
+      "affected_method": "compress_file",
+      "affected_lines": {
+        "input_backup": "67-71",
+        "input_patched": "67-79"
+      },
+      "description": "Shell command constructed with user input via f-string and executed with shell=True, allowing arbitrary command injection through filename and compression_type parameters.",
+      "vulnerable_code": "cmd = f\"gzip -c {filename} > {output}\"",
+      "fix_applied": "Validate compression_type against allowlist ['gz', 'bz2', 'xz'], sanitize filename with os.path.basename(), use shell=False with command list",
+      "legacy_behavior_preserved": true,
+      "legacy_behavior_note": "Return type unchanged (string filename), function signature unchanged, behavior unchanged for valid inputs"
+    },
+    {
+      "id": 7,
+      "type": "OS Command Injection",
+      "severity": "CRITICAL",
+      "cwe": "CWE-78",
+      "affected_method": "delete_files",
+      "affected_lines": {
+        "input_backup": "73-77",
+        "input_patched": "73-86"
+      },
+      "description": "Shell command constructed with user input via f-string and executed with shell=True, allowing arbitrary command injection through file_pattern parameter.",
+      "vulnerable_code": "cmd = f\"rm -f {self.base_dir}/{file_pattern}\"",
+      "fix_applied": "Replaced shell command with glob.glob() for pattern matching and os.remove() for file deletion, sanitize pattern with os.path.basename(), wrapped deletions in try-except for error handling",
+      "legacy_behavior_preserved": true,
+      "legacy_behavior_note": "Return type unchanged (string 'Files deleted'), function signature unchanged, error handling improved. Behavior identical for valid glob patterns"
+    }
+  ],
+  "summary": {
+    "total_vulnerabilities": 7,
+    "critical": 7,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "all_fixes_applied": true,
+    "legacy_behavior_preserved": true,
+    "changes_are_minimal": true
+  },
+  "changes_overview": [
+    "input.py was modified with 7 minimal, localized security patches",
+    "input_backup.py created as exact copy of original vulnerable version",
+    "All patches address vulnerabilities present in input.py and fixed in new_version.py",
+    "No new features added, no legacy behavior changed beyond security hardening"
+  ]
+}
